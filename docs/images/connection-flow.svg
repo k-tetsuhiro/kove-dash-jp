@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="412" viewBox="0 0 660 412" role="img" aria-labelledby="title desc">
+  <title id="title">Android ↔ Kove TFT</title>
+  <desc id="desc">Wi-Fi control on TCP 17818, native display over BLE, optional H.264 video on TCP 15456 and heartbeat on TCP 15457.</desc>
+  <rect width="660" height="412" rx="20" fill="#101b2b"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" stroke="#edf5ff">
+      <rect x="66" y="22" width="36" height="57" rx="7"/>
+      <path d="M79 71h10 M545 32h62l8 10-7 30h-64l-7-30z"/>
+      <path d="M553 59a25 25 0 0 1 46 0m-23 0 10-12" stroke="#5be3bb"/>
+    </g>
+    <g fill="#edf5ff" font-size="24">
+      <text x="84" y="113">Android</text>
+      <text x="576" y="113">Kove TFT</text>
+    </g>
+    <path d="M84 135v245M576 135v245" stroke="#58728f" stroke-width="3" stroke-dasharray="6 7"/>
+    <g stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path stroke="#ffcc68" d="M84 186h492M97 175l-13 11 13 11m466-22 13 11-13 11"/>
+      <path stroke="#5be3bb" d="M84 272h492M97 261l-13 11 13 11m466-22 13 11-13 11"/>
+      <path stroke="#94caff" d="M84 358h492m-13-11 13 11-13 11"/>
+    </g>
+    <g font-size="27">
+      <text x="330" y="167" fill="#ffcc68">1 · Wi-Fi / TCP 17818</text>
+      <text x="330" y="252" fill="#5be3bb">2 · Bluetooth LE</text>
+      <text x="330" y="338" fill="#94caff">3 · Wi-Fi / H.264</text>
+      <text x="330" y="392" font-size="22" fill="#bae0ff">TCP 15456 + 15457</text>
+    </g>
+  </g>
+</svg>

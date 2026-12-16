@@ -1,77 +1,70 @@
-# KoveDash
+# KoveDash JP
 
-> Modified by k-tetsuhiro for kove-dash-jp (2026). Read the [Mapbox vehicle licensing requirements](#building) before using Mapbox, including during development.
+[日本語](README.md) · [Setup](#setup) · [How it works](#how-it-works) · [Building](#building) · [Apache 2.0](LICENSE)
 
-Android app that pushes navigation and ambient data to the stock TFT dash on a Kove 450 Rally, using the dash's own BLE and Wi-Fi links. No OEM app, no cloud account, no activation server.
+KoveDash JP is an unofficial Android app for the stock TFT dash on a Kove 450 Rally. See turn directions on the dash’s native screen or switch to a full-screen map or rally trip meter. The phone interface is in Japanese.
 
-There are two ways it drives the dash:
+**Only SiQi / ThinkerRide dashes are supported.** The original project was tested on a 2022 unit running `SV=3.0.4`. [Check compatibility](#compatibility) before setting up the app.
 
-- **Native data over BLE (default, low power).** The app sends small JSON frames and the dash renders them itself — a turn-by-turn arrow, weather, elevation, and clock sync — with no video pipeline running. This is the primary mode and it's cheap on battery.
-- **Full-map video over Wi-Fi (optional, higher power).** On demand, the app renders a Mapbox map to a virtual display, encodes it to H.264, and streams it to the dash as a full-screen picture.
+> **Before using Mapbox**
+>
+> The phone also renders a map when projection is off. Check the [vehicle licensing requirements](#building) before development or testing.
 
-The repository also contains a full write-up of the reverse-engineered wire protocol, which is probably the most useful part if you don't own this exact bike.
+![Rally display with distance and heading above speed, average speed, elapsed time, altitude and weather](docs/images/rally.png)
 
-**Status: experimental, single-bike project.** Developed and tested against one 2022 dash running firmware `SV=3.0.4`. It works on my bike. Yours may differ — see [Compatibility](#compatibility). Some paths (turn-advance at highway speed, GPX follow while moving) are validated on the bench or stationary but not yet on a full moving ride; those are called out below and in the [roadmap](docs/ROADMAP.md).
-
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+*Rally screen mockup with simulated readings.*
 
 ## What it does
 
-**Native, over BLE (no video, low power):**
-- **Turn-by-turn on the dash's own nav page.** You navigate in Google Maps as usual; the app reads Maps' ongoing navigation notification and relays each maneuver to the dash over BLE, which draws the arrow, road name, and distance natively. (Gadgetbridge-style relay — Maps does the routing; the app is a thin bridge. Requires granting Notification access.)
-- **Weather** near the dash clock (from the phone's location).
-- **Elevation** in the trip field.
-- **Clock sync** during the connection handshake.
+- **Native display.** The app reads Google Maps navigation notifications and sends the direction, road name and distance over Bluetooth Low Energy (BLE). It also sends local weather and elevation and synchronizes the clock.
+- **Full-screen map.** Search for a destination, compare up to three routes and start guidance. You can also load and follow a GPX track. Turn advancement at speed and GPX progress while moving still need road testing.
+- **Rally trip meter.** The phone uses GPS to calculate total distance (ODO), section distance (PART) and heading (CAP).
 
-**Optional, over Wi-Fi (video projection):**
-- **Full Mapbox map** rendered on the phone and streamed to the dash as H.264. Includes destination search with autocomplete and Mapbox routing. Turn-advance / off-route / reroute logic is implemented and bench-validated; on-road behavior at speed is still being confirmed.
-- **GPX course loading and following** — load a `.gpx` track, see it drawn on the map, and follow it with distance-remaining / off-course readouts. Validated stationary; the moving "progress ticking down" path is not yet road-tested.
+The app does not read vehicle speed, odometer, fuel or range from the bike. Tire pressure, music, calls and general notification mirroring are unsupported.
 
+## Setup
 
-<img width="4080" height="3072" alt="PXL_20260805_160031324" src="https://github.com/user-attachments/assets/288146c8-c289-4032-b05f-5fcb7af6dc7d" />
-<img width="4080" height="3072" alt="PXL_20260805_160013337" src="https://github.com/user-attachments/assets/887909aa-7555-4045-a823-7939583a2256" />
-<img width="4080" height="3072" alt="PXL_20260805_155954768" src="https://github.com/user-attachments/assets/07f63268-71fa-4918-9f60-9f0b33e3ca28" />
+Set up the app while parked. No manufacturer app or manufacturer cloud account is required.
 
+1. Power on the dash. Allow Bluetooth, location and notifications on the phone.
+2. Tap **接続** (Connect) and enter the dash Wi-Fi password.
+3. Look for **接続済み** (Connected). Bluetooth connected with Wi-Fi on standby is normal. If the panel says **表示は未有効**, turn on phone Wi-Fi and wait near the dash for activation.
 
-**Connection model:**
-- Connect brings Wi-Fi up once to activate the dash's native rendering (a control channel that must come up once per power-cycle), then **parks Wi-Fi and runs BLE-only** for the low-power steady state. A single **Project** toggle brings Wi-Fi back up and starts video on demand, and drops it again when you turn projection off.
-- Auto-reconnects after a key-off/key-on cycle. (Reconnect after a BLE drop can currently take a couple of minutes — tightening that is on the roadmap.)
+<img src="docs/images/connection.png" width="358" alt="Connection panel mockup with Wi-Fi on standby and Bluetooth connected" />
 
-A Python proof of concept in `proto-poc/` predates the app. It remains the reference implementation for the wire protocol and is handy for bench testing.
+### Relay Google Maps directions
 
-**Not supported / known non-features** (documented so you don't chase them): live vehicle telemetry from the dash (speed, odometer, fuel, range) is **not** read or displayed — the dash doesn't expose usable telemetry to the phone on this firmware. Tire-pressure (TPMS) display is gated behind a per-VIN cloud capability flag and does not work without it, even though the push protocol is understood (see [roadmap](docs/ROADMAP.md)). Music and call/notification mirroring get no response from this dash.
+Tap the prompt below the search bar and grant KoveDash notification access in Android settings. Start navigation in Google Maps and open the dash’s navigation page. Google Maps calculates the route.
 
-## Compatibility
+### Show the map or rally screen
 
-There are two incompatible protocol families in the Kove dash ecosystem:
-
-- **SiQi/ThinkerRide** — older dashes, including the 2022 `SV=3.0.4` unit this was built against. This is what the app speaks.
-- **Eryanet** — newer dashes. Different envelope, different BLE UUIDs, reversed TCP roles. Not supported yet, though the wire format is partially documented in [`proto-poc/PROTOCOL.md`](proto-poc/PROTOCOL.md).
-
-If you don't have the older-family hardware, the app won't talk to your dash end-to-end. Porting to Eryanet is the biggest open piece of work.
-
-If you have any Kove dash, a hardware report helps regardless of firmware: the firmware string, a BLE scan (service `0000e0ff-...` means SiQi, `0000aaa0-...` means Eryanet), and the dash AP address. There's an [issue template](.github/ISSUE_TEMPLATE/) for it.
+1. Under **メーターに出す画面**, select **地図** (Map) or **ラリーメーター** (Rally).
+2. Tap **メーターに表示** (Show on dash), then **hold UP on the bike for about two seconds**.
+3. Pinch the phone map to change the dash zoom. Tap **表示をやめる** to return to the native display.
 
 ## How it works
 
-```
-  Phone (this app)                              Kove dash (Wi-Fi AP @ 192.168.10.1)
-  ┌────────────────────────────┐               ┌───────────────────────────────────┐
-  │ BLE client (ffe1/ffe2)     │ ◄── BLE ────► │ native widgets: turn arrow,        │
-  │                            │               │ weather, elevation, clock sync     │
-  │                            │ ── TCP 17818 ─►│ control channel (activates native  │
-  │ TCP servers (phone=server) │               │ rendering once per power-cycle)    │
-  │                            │               │                                   │
-  │ optional video path:       │               │                                   │
-  │  Mapbox map → Presentation │               │                                   │
-  │   → VirtualDisplay         │ ── TCP 15456 ─►│ H.264 decoder → full-screen map    │
-  │   → MediaCodec (H.264)     │ ◄─ TCP 15457 ─►│ heartbeat                          │
-  └────────────────────────────┘               └───────────────────────────────────┘
-```
+![Phone and dash use Wi-Fi to activate the display, BLE for native updates and Wi-Fi for optional full-screen video](docs/images/connection-flow.svg)
 
-The default steady state uses **only the BLE link** — the dash renders the widgets itself. The Wi-Fi/TCP path is brought up only for video projection. The phone is the TCP server; the dash dials in as a client.
+1. **Display activation.** Once per dash power cycle, a Wi-Fi control connection on TCP 17818 enables the native display. BLE can connect first if phone Wi-Fi is off.
+2. **Native display.** The phone leaves the dash Wi-Fi network and sends updates over BLE alone. The dash renders the information.
+3. **Optional video.** The phone rejoins Wi-Fi and encodes a virtual display as H.264 on TCP 15456. TCP 15457 carries the heartbeat. Video uses more power.
 
-One step isn't obvious from the protocol: to start video projection, the rider long-presses **UP** on the dash to put it into projection mode, which is what makes it connect to the phone's video socket. That's in the Kove owner's manual but not in any of the companion apps. Details in [`proto-poc/PROTOCOL.md`](proto-poc/PROTOCOL.md).
+The dash hosts the Wi-Fi access point and connects to the TCP servers on the phone. The app reconnects automatically after an ignition cycle. BLE recovery may take a few minutes. [Protocol details](proto-poc/PROTOCOL.md)
+
+## Changes in the Japanese edition
+
+- Metric distances, Japanese map labels and Japanese search for queries containing kana or kanji. Other queries use the phone locale.
+- Route comparison with travel time, distance, arrival time and major roads. Avoidance settings for motorways, toll roads and ferries persist across reroutes.
+- A collapsible connection panel with separate Wi-Fi and Bluetooth status. Landscape mode puts the controls on the left. The dash map keeps the red position marker below center to show more of the road ahead.
+- When notification text lacks a direction, the app estimates it from the maneuver icon. English notifications work best. Long Japanese road names may be truncated.
+
+## Compatibility
+
+Check the first eight characters of the BLE service UUID.
+
+- `0000e0ff` — SiQi / ThinkerRide, supported.
+- `0000aaa0` — Eryanet, a different protocol that is currently unsupported.
 
 ## Building
 
@@ -79,46 +72,36 @@ This app projects maps to a motorcycle instrument cluster and also renders a map
 
 Use JDK 17, Android Studio or the command-line tools, and your own app-specific Mapbox public token. Both debug and release APKs embed it. Keep those APKs private because usage counts against your account. Use a secret token only for Gradle download authentication if required.
 
-```bash
-# 1. Create tokens at https://account.mapbox.com/ :
-#    a public token (pk.*) and, if required, a downloads token (sk.*) with DOWNLOADS:READ scope.
-# 2. Configure:
-cp app/local.properties.template app/local.properties
-#    edit app/local.properties: your tokens + your SDK path.
+See the [MapLibre migration notes](docs/maplibre.md) (Japanese) for dependencies on Mapbox maps, search and directions.
 
-# 3. Build and install:
-cd app
-./gradlew :app:installDebug
+1. Create your own tokens in your [Mapbox account](https://account.mapbox.com/).
+2. From the repository root, copy the template if you do not have a local configuration yet.
 
-# 4. Unit tests (no hardware needed):
-./gradlew :app:testDebugUnitTest
-```
+   ```sh
+   cp -n app/local.properties.template app/local.properties
+   ```
 
-Most of the app can be developed and tested without the bike — UI, geocoding, routing, protocol encode/decode, and the encoder pipeline all run on an emulator. Hardware is only needed for the final dash round-trip. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+3. Set `sdk.dir` and `MAPBOX_PUBLIC_TOKEN` (`pk.`) in `app/local.properties`. Only set `MAPBOX_DOWNLOADS_TOKEN` (`sk.`, `DOWNLOADS:READ`) if SDK downloads require authentication. Keep this file out of Git.
+4. Connect a phone with USB debugging enabled for installation. Unit tests run without a phone.
 
-## Repository layout
+   ```sh
+   cd app
+   ./gradlew :app:installDebug
+   ./gradlew :app:testDebugUnitTest
+   ```
 
-| Path | Contents |
-|---|---|
-| `app/` | The Android app (Kotlin, Jetpack Compose) |
-| `proto-poc/` | Python proof of concept and bench tools; protocol reference implementation |
-| `proto-poc/PROTOCOL.md` | The reverse-engineered wire protocol, in full |
-| `docs/ARCHITECTURE.md` | How the app is structured |
-| `docs/ROADMAP.md` | Planned work and open questions |
-| `docs/re/` | Reverse-engineering reports (ThinkerRide, GreenTrip, Eryanet, projection encoder) |
+## Further reading
 
-## Safety and legal
+- [Android app](app/) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
+- [Protocol](proto-poc/PROTOCOL.md) · [Python bench tools](proto-poc/) · [Research notes](docs/re/)
+- [Contributing](CONTRIBUTING.md) · [Hardware report template](.github/ISSUE_TEMPLATE/hardware_report.md)
 
-This software drives a screen on a moving motorcycle. A frozen, wrong, or distracting display can contribute to a crash. Use it at your own risk, don't rely on it as your only navigation, and keep your eyes on the road. No warranty — see [LICENSE](LICENSE) §7–8.
+## Safety and license
 
-This is an independent interoperability project, not affiliated with or endorsed by Kove, SiQi, BlueStar, or Eryanet. The protocol was documented by observing traffic and analyzing publicly distributed companion apps, to interoperate with hardware I own. No proprietary or decompiled OEM code is included or redistributed — see [NOTICE](NOTICE).
+Set up the display while parked and keep your eyes on the road. The display may freeze or provide incorrect directions. Do not rely on it as your only navigation aid. Interacting with embedded firmware can cause unexpected behavior. Use at your own risk. No warranty is provided.
 
-I have not damaged a dash doing any of this, but sending unexpected input to embedded firmware always carries some risk. That risk is yours.
+This independent project is unaffiliated with and not endorsed by Kove, SiQi, BlueStar or Eryanet. The protocol was documented by observing traffic and analyzing publicly distributed apps. No proprietary or decompiled OEM code is bundled.
 
-## Contributing
+Based on the public release of `ttarlov/kove-dash` (Copyright 2026 Taras Tarlov). The app and this README were modified by k-tetsuhiro for kove-dash-jp in 2026. The [original author](https://tarastarlov.com/) reports that the upstream repository went private to commercialize KoveDash.
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md). The most useful things right now are Eryanet protocol support, hardware reports from other firmware revisions, faster BLE reconnect, and confirming the on-road nav paths (turn-advance at speed, GPX follow while moving).
-
-## License
-
-Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+[Upstream revision incorporated here](https://github.com/k-tetsuhiro/kove-dash-jp/commit/794e0489f8f75280c84513a8ebf61d0264f59346) · [Apache License 2.0](LICENSE) · [Notices and bundled fonts](NOTICE)
