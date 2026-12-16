@@ -1,3 +1,4 @@
+// Modified by k-tetsuhiro for kove-dash-jp (2026).
 package com.kovedash.app.ui
 
 import androidx.compose.animation.core.Animatable
@@ -16,15 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.kovedash.app.R
 import kotlinx.coroutines.delay
 
 /**
- * Cold-start splash: the Rally 450 badge (same art as the launcher icon) fades and zooms in
- * over 3 seconds on a black field, then hands off to the app. Drawn on top of everything so
+ * Cold-start splash: the launcher artwork fades and zooms in
+ * over 3 seconds on a matching background, then hands off to the app. Drawn on top of everything so
  * the real UI can boot and auto-connect underneath while this plays.
  *
  * [onFinished] fires once the animation (plus a short hold) completes so the caller can drop
@@ -46,17 +47,17 @@ fun SplashScreen(onFinished: () -> Unit) {
 
     val p = progress.value
     Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black),
+        modifier = Modifier.fillMaxSize().background(colorResource(R.color.ic_launcher_background)),
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(R.drawable.splash_logo),
+            painter = painterResource(R.drawable.app_icon),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth(0.72f)
                 .padding(24.dp)
                 .alpha(p)
-                // Grows past 1.0 so the badge is still visibly pushing forward as it settles.
+                // Grows past 1.0 so the bike is still visibly pushing forward as it settles.
                 .scale(SCALE_FROM + (SCALE_TO - SCALE_FROM) * p),
         )
     }

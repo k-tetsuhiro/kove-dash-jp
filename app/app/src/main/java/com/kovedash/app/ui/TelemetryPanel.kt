@@ -1,3 +1,4 @@
+// Modified by k-tetsuhiro for kove-dash-jp (2026).
 package com.kovedash.app.ui
 
 import androidx.compose.foundation.background

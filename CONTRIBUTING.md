@@ -1,5 +1,7 @@
 # Contributing
 
+Modified by k-tetsuhiro for kove-dash-jp (2026).
+
 ## What needs hardware and what doesn't
 
 The app was reverse-engineered against one dash (Kove 450 Rally, firmware `SV=3.0.4`, SiQi/ThinkerRide protocol). You don't need that hardware for most contributions:
@@ -15,7 +17,7 @@ The app was reverse-engineered against one dash (Kove 450 Rally, firmware `SV=3.
 ## Setup
 
 1. JDK 17 and Android Studio (or `android-commandlinetools`).
-2. Mapbox tokens (free tier): a `pk.*` public token and an `sk.*` downloads token with `DOWNLOADS:READ` scope, from https://account.mapbox.com/.
+2. Check [vehicle licensing requirements](README.en.md#building) before accessing Mapbox services, including for tests. Use your own public token and, if required, a downloads token with `DOWNLOADS:READ`.
 3. Copy the template and fill it in:
    ```bash
    cp app/local.properties.template app/local.properties

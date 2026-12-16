@@ -1,5 +1,7 @@
 # KoveDash
 
+> Modified by k-tetsuhiro for kove-dash-jp (2026). Read the [Mapbox vehicle licensing requirements](#building) before using Mapbox, including during development.
+
 Android app that pushes navigation and ambient data to the stock TFT dash on a Kove 450 Rally, using the dash's own BLE and Wi-Fi links. No OEM app, no cloud account, no activation server.
 
 There are two ways it drives the dash:
@@ -73,14 +75,16 @@ One step isn't obvious from the protocol: to start video projection, the rider l
 
 ## Building
 
-You need JDK 17, Android Studio or the command-line tools, and Mapbox tokens (the free tier is more than enough for personal use).
+This app projects maps to a motorcycle instrument cluster and also renders a map on the phone. The vehicle provisions in the [Mapbox Terms of Service](https://www.mapbox.com/legal/tos) likely apply. They require a separate development license for non-production use and a commercial license for production use. Confirm your agreement covers the intended use before accessing Mapbox services, including for testing. [Contact Mapbox](https://www.mapbox.com/contact) if unsure.
+
+Use JDK 17, Android Studio or the command-line tools, and your own app-specific Mapbox public token. Both debug and release APKs embed it. Keep those APKs private because usage counts against your account. Use a secret token only for Gradle download authentication if required.
 
 ```bash
 # 1. Create tokens at https://account.mapbox.com/ :
-#    a public token (pk.*) and a downloads token (sk.*) with DOWNLOADS:READ scope.
+#    a public token (pk.*) and, if required, a downloads token (sk.*) with DOWNLOADS:READ scope.
 # 2. Configure:
 cp app/local.properties.template app/local.properties
-#    edit app/local.properties: both tokens + your SDK path.
+#    edit app/local.properties: your tokens + your SDK path.
 
 # 3. Build and install:
 cd app

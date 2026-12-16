@@ -24,8 +24,7 @@ import java.util.Locale
  * return POI results at all — searching "coffee" surfaced "Coffeeville, MS" instead
  * of nearby coffee shops. SearchBox supports `types=poi`.
  *
- * Free tier covers 2,500 sessions/month; for a single-user motorcycle app this is
- * deep in free territory.
+ * Check the vehicle licensing requirements in the README before using Search Box.
  */
 object MapboxGeocoder {
 

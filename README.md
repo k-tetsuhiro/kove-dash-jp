@@ -2,7 +2,9 @@
 
 Kove 450 Rally の純正 TFT メーターに、ナビや天気などの情報を表示する Android アプリです。メーター自体が持っている BLE（Bluetooth Low Energy）と Wi-Fi で通信します。メーカー公式アプリ、クラウドアカウント、アクティベーションサーバーは使いません。
 
-このリポジトリは [ttarlov/kove-dash](https://github.com/ttarlov/kove-dash) をもとにした**日本向けの改変版**です（Apache License 2.0）。元の英語版 README は [README.en.md](README.en.md) にあります。
+このリポジトリは [ttarlov/kove-dash](https://github.com/ttarlov/kove-dash) をもとにした**日本向けの改変版**です（Apache License 2.0）。k-tetsuhiro がアプリとこの README を改変しました（2026 年）。[英語版 README](README.en.md) もあります。
+
+> **Mapbox を利用する前に**　車載用途には専用の契約条件があります。スマホ側でも地図を表示するため、メーターに投影しない場合も、事前に[利用条件](#mapbox-の利用条件)を確認してください。
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
@@ -91,21 +93,30 @@ BLE スキャンでサービス `0000e0ff-...` が見えれば SiQi、`0000aaa0-
 
 ## ビルド方法
 
-必要なもの：
-- **JDK 17 以上**（Android Studio に付属のものでかまいません）
-- **Android Studio** または Android のコマンドラインツール
-- **Mapbox のパブリックトークン（`pk.` で始まるもの）**：https://account.mapbox.com/ で無料アカウントを作ると、最初から 1 つ用意されています
+### Mapbox の利用条件
 
-> 💡 元の README ではシークレットトークン（`sk.`、DOWNLOADS:READ 権限）も必要と書かれています。ただ、2026 年 9 月時点では Mapbox の配布サーバーがトークンなしでもダウンロードを許可しているため、**`sk.` もクレジットカードの登録も不要**でした。将来ビルド時にダウンロードエラーが出るようになったら、`sk.` を作って設定してください。
+[Mapbox 利用規約の「Our services」](https://www.mapbox.com/legal/tos)では、車両のシステムや部品での利用も車載用途に含めています。該当する場合、開発・評価・テストには開発ライセンス、本番利用には商用ライセンスが別途必要です。
+
+このアプリはバイクのメーターに地図を投影するため、車載用途に該当する可能性が高いです。個人利用やトークンの取得だけで利用できるとは限りません。**開発時も、Mapbox のサービスにアクセスする前に契約内容を確認し、必要な許諾を得てください。** 適用範囲が不明な場合は [Mapbox にお問い合わせください](https://www.mapbox.com/contact)。このリポジトリの Apache License 2.0 は外部サービスの利用権を付与しません。
+
+[MapLibre への移行検討メモ](docs/maplibre.md)に、地図表示、検索、経路計算の依存関係をまとめています。
+
+### 準備と手順
+
+- JDK 17 以上と Android Studio または Android コマンドラインツール
+- [自分の Mapbox アカウント](https://account.mapbox.com/)で発行した、このアプリ専用の公開トークン（`pk.`）
+- SDK の取得に認証が必要な場合のみ、ダウンロード用の秘密トークン（`sk.`、`DOWNLOADS:READ`）
+
+公開トークンは Debug・Release ともに APK に埋め込まれます。第三者が使うと自分のアカウントに利用量が計上されるため、自分のトークンを含む APK を共有しないでください。秘密トークンは Gradle のダウンロード認証専用です。
 
 ```bash
 # 1. 設定ファイルを作る
 cp app/local.properties.template app/local.properties
 #    app/local.properties を編集：
 #      sdk.dir=/Users/<you>/Library/Android/sdk
-#      MAPBOX_DOWNLOADS_TOKEN=            ← 空のままで OK
+#      MAPBOX_DOWNLOADS_TOKEN=            ← 認証が必要な場合のみ sk. を設定
 #      MAPBOX_PUBLIC_TOKEN=pk.xxxxx       ← 自分のパブリックトークン
-#    ※ local.properties は Git の管理対象外なので、トークンがコミットされることはありません
+#    ※ local.properties は Git の管理対象外です。強制追加しないでください。
 
 # 2. ビルドしてスマホにインストール（USB デバッグを有効にしたスマホをつないでおく）
 cd app
@@ -115,17 +126,6 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"  
 # 3. 単体テスト（実機は不要）
 ./gradlew :app:testDebugUnitTest
 ```
-
-### Mapbox の料金について
-個人で使う分には無料枠に収まります（2026 年 9 月時点の Mapbox 料金ページより）。
-
-| 機能 | 毎月の無料枠 |
-|---|---|
-| 地図表示（モバイル） | 25,000 ユーザー |
-| ルート検索 | 100,000 回 |
-| 目的地の検索 | 2,500 セッション |
-
-※ パブリックトークンは APK に埋め込まれます。**ビルドした APK を他人に配らないでください。** 他人の利用分があなたの無料枠から消費されます。
 
 ## フォルダ構成
 

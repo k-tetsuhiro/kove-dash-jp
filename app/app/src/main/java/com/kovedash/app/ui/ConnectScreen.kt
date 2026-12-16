@@ -101,7 +101,6 @@ fun ConnectScreen(
     onDisconnect: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onActivateSearch: () -> Unit = {},
-    onEasterEgg: () -> Unit = {},
     onGrantNotifAccess: () -> Unit = {},
 ) {
     // Expanded while there's something to do (connect, watch progress, read an error);
@@ -132,7 +131,6 @@ fun ConnectScreen(
             modifier = Modifier.fillMaxWidth(),
             onActivateSearch = onActivateSearch,
             onOpenSettings = onOpenSettings,
-            onEasterEgg = onEasterEgg,
         )
         TopNotices(state, onGrantNotifAccess)
     }

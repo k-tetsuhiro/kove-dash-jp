@@ -194,13 +194,6 @@ object AppHost {
         appContext?.let(DashService::stopProjection)
     }
 
-    /** Easter egg: project the canned "this is fine" dog clip. Rider long-presses UP so the
-     *  dash dials in, same as normal projection. */
-    fun projectEasterEgg() {
-        _state.update { it.copy(projectionWaitingForUp = true, liveMode = true, errorMessage = null) }
-        appContext?.let(DashService::projectEasterEgg)
-    }
-
     /** True if the user has granted this app Notification Access (needed for the Google
      *  Maps turn-by-turn forwarder — navshare). */
     fun isNotificationAccessGranted(): Boolean {

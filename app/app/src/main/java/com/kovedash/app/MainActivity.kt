@@ -197,7 +197,6 @@ private fun App() {
                     onDisconnect = AppHost::disconnect,
                     onOpenSettings = AppHost::openSettings,
                     onActivateSearch = { searching = true },
-                    onEasterEgg = AppHost::projectEasterEgg,
                     onGrantNotifAccess = AppHost::openNotificationAccessSettings,
                 )
             }
