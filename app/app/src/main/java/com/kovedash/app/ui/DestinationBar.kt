@@ -55,8 +55,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -106,7 +104,6 @@ fun DestinationBar(
     modifier: Modifier = Modifier,
     onActivateSearch: () -> Unit,
     onOpenSettings: () -> Unit = {},
-    onEasterEgg: () -> Unit = {},
 ) {
     val destination by Navigator.destination.collectAsState()
     val activeRoute by Navigator.activeRoute.collectAsState()
@@ -121,13 +118,7 @@ fun DestinationBar(
                 if (destination != null) {
                     CircleIconButton(glyph = "✕", onClick = { Navigator.clearDestination() })
                 } else {
-                    // Long-press the cog for the "this is fine" easter egg the retro build
-                    // hid on the wordmark, which no longer exists.
-                    CircleIconButton(
-                        glyph = "⚙",
-                        onClick = onOpenSettings,
-                        onLongPress = onEasterEgg,
-                    )
+                    CircleIconButton(glyph = "⚙", onClick = onOpenSettings)
                 }
             },
         )
@@ -142,22 +133,13 @@ fun DestinationBar(
 private fun CircleIconButton(
     glyph: String,
     onClick: () -> Unit,
-    onLongPress: (() -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
             .size(32.dp)
             .clip(CircleShape)
             .background(AppColors.Surface3)
-            .then(
-                if (onLongPress != null) {
-                    Modifier.pointerInput(Unit) {
-                        detectTapGestures(onTap = { onClick() }, onLongPress = { onLongPress() })
-                    }
-                } else {
-                    Modifier.clickable(onClick = onClick)
-                }
-            ),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Glyph(glyph, AppColors.Ink2, 15.sp)

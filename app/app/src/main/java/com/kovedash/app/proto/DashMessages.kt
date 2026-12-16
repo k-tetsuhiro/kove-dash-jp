@@ -1,3 +1,4 @@
+// Modified by k-tetsuhiro for kove-dash-jp (2026).
 package com.kovedash.app.proto
 
 import java.time.LocalDateTime
